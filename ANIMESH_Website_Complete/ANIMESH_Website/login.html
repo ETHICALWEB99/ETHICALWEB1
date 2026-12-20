@@ -1,0 +1,169 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ETHICALWEBS | Google Login</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at top, #29200b, #050505 65%);
+    font-family: Arial, sans-serif;
+    color: white;
+}
+
+.login-box {
+    width: 90%;
+    max-width: 420px;
+    padding: 40px 25px;
+    text-align: center;
+    border: 1px solid #d4af37;
+    border-radius: 22px;
+    background: rgba(20,20,20,0.95);
+    box-shadow: 0 0 35px rgba(212,175,55,0.2);
+}
+
+h1 {
+    color: #d4af37;
+    letter-spacing: 4px;
+}
+
+p {
+    color: #ccc;
+    line-height: 1.6;
+}
+
+.google-btn {
+    width: 100%;
+    padding: 15px;
+    margin-top: 20px;
+    background: #d4af37;
+    border: none;
+    border-radius: 10px;
+    font-weight: bold;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.google-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+#message {
+    margin-top: 18px;
+    color: #ffd76a;
+    overflow-wrap: anywhere;
+}
+</style>
+</head>
+
+<body>
+
+<div class="login-box">
+    <h1>ETHICALWEBS</h1>
+    <h2>Welcome to Your Account</h2>
+    <p>Sign in with Google to continue to your selected website plan.</p>
+
+    <button class="google-btn" id="googleBtn">
+        Continue with Google
+    </button>
+
+    <p id="message"></p>
+</div>
+
+<script type="module">
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+
+import {
+    getAuth,
+    GoogleAuthProvider,
+    signInWithRedirect,
+    getRedirectResult,
+    onAuthStateChanged
+}
+from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyBUtbygsNkr8j9eLwHcUhMLtbgntJU1PEs",
+    authDomain: "ethicalwebss.firebaseapp.com",
+    projectId: "ethicalwebss",
+    storageBucket: "ethicalwebss.firebasestorage.app",
+    messagingSenderId: "1071000983539",
+    appId: "1:1071000983539:web:683d9a6bb4373b892f6486"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const provider = new GoogleAuthProvider();
+
+const button = document.getElementById("googleBtn");
+const message = document.getElementById("message");
+
+// Keep the customer's selected plan.
+const params = new URLSearchParams(window.location.search);
+const selectedPlan = params.get("plan");
+
+function goToPayment() {
+    const destination = new URL("payment.html", window.location.href);
+
+    if (selectedPlan) {
+        destination.searchParams.set("plan", selectedPlan);
+    }
+
+    window.location.replace(destination.href);
+}
+
+// Check the result after returning from Google.
+try {
+    const result = await getRedirectResult(auth);
+
+    if (result && result.user) {
+        message.textContent = "Login successful! Redirecting...";
+        goToPayment();
+    }
+} catch (error) {
+    message.textContent = "Login error: " + error.message;
+}
+
+// If already signed in, continue to payment.
+onAuthStateChanged(auth, (user) => {
+    if (user) {
+        message.textContent = "Account verified! Redirecting...";
+        goToPayment();
+    }
+});
+
+// Start Google sign-in.
+button.addEventListener("click", async () => {
+    try {
+        button.disabled = true;
+        message.textContent = "Opening Google sign-in...";
+
+        // Preserve the plan across Google's redirect.
+        if (selectedPlan) {
+            sessionStorage.setItem("animeshSelectedPlan", selectedPlan);
+        }
+
+        await signInWithRedirect(auth, provider);
+
+    } catch (error) {
+        button.disabled = false;
+        message.textContent = "Error: " + error.message;
+    }
+});
+</script>
+
+</body>
+</html>
